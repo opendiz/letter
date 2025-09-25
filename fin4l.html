@@ -1,0 +1,758 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>I MISS YOU SO MUCH</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Georgia', serif;
+            background-image: url(oldman.jpg);
+            background-repeat: no-repeat;
+            background-attachment: fixed;
+            background-size: 100% 100%;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            color: #5a4a3a;
+        }
+
+        .container {
+            text-align: center;
+            max-width: 800px;
+            width: 100%;
+        }
+
+        h1 {
+            color: #5a4a3a;
+            margin-bottom: 30px;
+            font-size: 3.5rem;
+            text-shadow: 1px 1px 3px rgba(0,0,0,0.1);
+            font-weight: normal;
+            letter-spacing: 3px;
+            font-family: 'Playfair Display', serif;
+            text-transform: uppercase;
+            font-style: italic;
+        }
+
+        .envelope-container {
+            perspective: 1200px;
+            margin: 0 auto 40px;
+            width: 400px;
+            height: 280px;
+            position: relative;
+            cursor: pointer;
+        }
+
+        .envelope {
+            width: 100%;
+            height: 100%;
+            position: relative;
+            transform-style: preserve-3d;
+            transition: transform 1s cubic-bezier(0.68, -0.55, 0.27, 1.55);
+        }
+
+        .envelope.open {
+            transform: rotateX(180deg);
+        }
+
+        .envelope-front, .envelope-back {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            backface-visibility: hidden;
+            border-radius: 2px;
+        }
+
+        .envelope-front {
+            background: #6b7280;
+            z-index: 2;
+            transform: rotateX(0deg);
+            box-shadow: 0 15px 30px rgba(0,0,0,0.3);
+            border: 1px solid #4b5563;
+            overflow: hidden;
+        }
+
+        .envelope-back {
+            background: #4b5563;
+            transform: rotateX(180deg);
+            box-shadow: 0 -15px 30px rgba(0,0,0,0.3);
+            border: 1px solid #374151;
+        }
+
+        .flap {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: #6b7280;
+            transform-origin: top;
+            transition: transform 0.6s ease-in-out;
+            z-index: 3;
+            border-radius: 2px 2px 0 0;
+            clip-path: polygon(0% 0%, 50% 50%, 100% 0%);
+            border-bottom: 2px solid #4b5563;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.4);
+        }
+
+        .flap-shadow {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.2);
+            z-index: 2;
+            clip-path: polygon(0% 0%, 50% 50%, 100% 0%);
+            filter: blur(3px);
+            transform: translateY(2px) scale(1.02);
+            transition: opacity 0.6s ease-in-out;
+        }
+
+        .envelope.open .flap {
+            transform: rotateX(180deg);
+        }
+
+        .envelope.open .flap-shadow {
+            opacity: 0;
+        }
+
+        .seal {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translateX(-50%) translateY(-50%);
+            width: 70px;
+            height: 70px;
+            background: radial-gradient(circle at 30% 30%, #c62828, #b71c1c);
+            border-radius: 50%;
+            z-index: 5;
+            box-shadow: 
+                0 6px 12px rgba(0,0,0,0.4),
+                inset 0 2px 4px rgba(255,255,255,0.2),
+                inset 0 -2px 4px rgba(0,0,0,0.4);
+            transition: all 0.5s ease;
+            border: 2px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .seal::before {
+            content: '';
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            right: 10px;
+            bottom: 10px;
+            background: radial-gradient(circle at 40% 40%, #d32f2f, #c62828);
+            border-radius: 50%;
+            box-shadow: 
+                inset 0 1px 3px rgba(255,255,255,0.3),
+                inset 0 -1px 3px rgba(0,0,0,0.2);
+        }
+
+        .seal::after {
+            content: '✿';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 28px;
+            color: rgba(255, 255, 255, 0.9);
+            text-shadow: 0 2px 4px rgba(0,0,0,0.4);
+            font-weight: bold;
+        }
+
+        .seal-highlight {
+            position: absolute;
+            top: 15px;
+            left: 15px;
+            width: 20px;
+            height: 20px;
+            background: rgba(255, 255, 255, 0.5);
+            border-radius: 50%;
+            z-index: 6;
+        }
+
+        .seal-string {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translateX(-50%) translateY(-50%);
+            width: 120px;
+            height: 2px;
+            background: linear-gradient(to right, transparent, #8b7355, transparent);
+            z-index: 4;
+        }
+
+        .envelope.open .seal {
+            opacity: 0;
+            transform: translateX(-50%) translateY(-50%) scale(0.8);
+        }
+
+        .letter {
+            position: absolute;
+            top: 15px;
+            left: 15px;
+            right: 15px;
+            bottom: 15px;
+            background: #f9f5e9;
+            padding: 25px;
+            border-radius: 2px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            transform: translateY(110%) scale(0.9);
+            transition: transform 0.7s ease-in-out, opacity 0.3s ease-in-out;
+            transition-delay: 0s;
+            overflow: hidden;
+            z-index: 1;
+            border: 1px solid #e8dfca;
+            opacity: 0;
+            cursor: grab;
+        }
+
+        .envelope.open .letter {
+            transform: translateY(0) scale(1);
+            opacity: 1;
+            transition-delay: 0.7s;
+        }
+
+        .letter-content {
+            font-family: 'Times New Roman', Times, serif;
+            font-size: 1.2rem;
+            line-height: 1.6;
+            color: #5a4a3a;
+            text-align: left;
+            opacity: 0;
+            transform: translateY(100%);
+            transition: all 1s ease-in-out;
+            transition-delay: 0s;
+            height: 100%;
+            overflow-y: auto;
+            padding-right: 10px;
+            /* Apply 180-degree rotation and horizontal mirroring */
+            transform: rotate(180deg) scaleX(-1);
+            transform-origin: center;
+            /* Custom scrollbar styling */
+            scrollbar-width: thin;
+            scrollbar-color: #d4b896 #f9f5e9;
+        }
+
+        /* Custom scrollbar for Webkit browsers */
+        .letter-content::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        .letter-content::-webkit-scrollbar-track {
+            background: #f9f5e9;
+            border-radius: 4px;
+        }
+
+        .letter-content::-webkit-scrollbar-thumb {
+            background: #d4b896;
+            border-radius: 4px;
+        }
+
+        .letter-content::-webkit-scrollbar-thumb:hover {
+            background: #c4a886;
+        }
+
+        .envelope.open .letter-content {
+            opacity: 1;
+            transform: rotate(180deg) scaleX(-1);
+            transition-delay: 1.2s;
+        }
+
+        .letter-content p {
+            margin-bottom: 1rem;
+            text-indent: 2em;
+        }
+
+        .letter-content p:first-child {
+            text-indent: 0;
+        }
+
+        .letter-content p:last-child {
+            text-indent: 0;
+            text-align: right;
+            margin-top: 20px;
+        }
+
+         /* Remove indentation for Brush Script MT text */
+        .letter-content p[style*="Brush Script MT"] {
+            text-indent: 0 !important;
+        }
+        .letter-border {
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            right: 10px;
+            bottom: 10px;
+            border: 1px solid #d4b896;
+            pointer-events: none;
+        }
+
+        .close-btn {
+            position: absolute;
+            bottom: -60px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #8b7355;
+            color: #f9f5e9;
+            border: none;
+            padding: 8px 20px;
+            font-size: 0.9rem;
+            border-radius: 2px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            font-family: 'Georgia', serif;
+            letter-spacing: 1px;
+            opacity: 0;
+            visibility: hidden;
+            z-index: 10;
+        }
+
+        .envelope.open + .close-btn {
+            opacity: 1;
+            visibility: visible;
+            transition-delay: 0.7s;
+        }
+
+        .close-btn:hover {
+            background: #7a6348;
+            transform: translateX(-50%) translateY(-2px);
+            box-shadow: 0 6px 8px rgba(0,0,0,0.15);
+        }
+
+        .close-btn:active {
+            transform: translateX(-50%) translateY(0);
+        }
+
+        .hint {
+            margin-top: 20px;
+            color: #8b7355;
+            font-style: italic;
+            font-size: 0.9rem;
+            opacity: 0.7;
+            transition: opacity 0.5s ease;
+        }
+
+        .envelope-container:hover + .hint {
+            opacity: 1;
+        }
+
+        /* Slide effect styles */
+        .letter-slide-container {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            z-index: 10;
+            pointer-events: none;
+        }
+
+        .letter-slide {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: #f9f5e9;
+            transform: translateY(100%);
+            transition: transform 0.5s ease-out;
+            box-shadow: 0 -5px 15px rgba(0,0,0,0.1);
+            border-radius: 2px;
+            padding: 25px;
+            pointer-events: all;
+            cursor: grab;
+            z-index: 11;
+        }
+
+        .letter-slide.active {
+            transform: translateY(0);
+        }
+
+        .letter-slide-content {
+            font-family: 'Times New Roman', Times, serif;
+            font-size: 1.2rem;
+            line-height: 1.6;
+            color: #5a4a3a;
+            text-align: left;
+            height: 100%;
+            overflow-y: auto;
+            padding-right: 10px;
+            /* Custom scrollbar styling */
+            scrollbar-width: thin;
+            scrollbar-color: #d4b896 #f9f5e9;
+        }
+
+        .letter-slide-content::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        .letter-slide-content::-webkit-scrollbar-track {
+            background: #f9f5e9;
+            border-radius: 4px;
+        }
+
+        .letter-slide-content::-webkit-scrollbar-thumb {
+            background: #d4b896;
+            border-radius: 4px;
+        }
+
+        .letter-slide-content::-webkit-scrollbar-thumb:hover {
+            background: #c4a886;
+        }
+
+        .letter-slide-content p {
+            margin-bottom: 1rem;
+            text-indent: 2em;
+        }
+
+        .letter-slide-content p:first-child {
+            text-indent: 0;
+        }
+
+        .letter-slide-content p:last-child {
+            text-indent: 0;
+            text-align: right;
+            margin-top: 20px;
+        }
+
+        .letter-slide-content p[style*="Brush Script MT"] {
+            text-indent: 0 !important;
+        }
+
+        .slide-handle {
+            position: absolute;
+            top: 10px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 40px;
+            height: 5px;
+            background: #d4b896;
+            border-radius: 3px;
+            cursor: pointer;
+        }
+
+        .slide-close {
+            position: absolute;
+            top: 10px;
+            right: 15px;
+            background: #8b7355;
+            color: #f9f5e9;
+            border: none;
+            width: 25px;
+            height: 25px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 0.8rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        @media (max-width: 600px) {
+            .envelope-container {
+                width: 320px;
+                height: 224px;
+            }
+            
+            h1 {
+                font-size: 2.5rem;
+            }
+            
+            .letter-content, .letter-slide-content {
+                font-size: 1rem;
+                line-height: 1.5;
+            }
+            
+            .seal {
+                width: 60px;
+                height: 60px;
+            }
+            
+            .seal::after {
+                font-size: 24px;
+            }
+        }
+
+        @media (max-width: 400px) {
+            .envelope-container {
+                width: 280px;
+                height: 196px;
+            }
+            
+            h1 {
+                font-size: 2rem;
+            }
+            
+            .seal {
+                width: 55px;
+                height: 55px;
+            }
+            
+            .seal::after {
+                font-size: 22px;
+            }
+            
+            .letter, .letter-slide {
+                padding: 15px;
+            }
+            
+            .letter-content, .letter-slide-content {
+                font-size: 0.9rem;
+            }
+        }
+    </style>
+    <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@500;600;700&family=Playfair+Display:ital,wght@0,400;0,500;0,600;1,400;1,500;1,600&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="container">
+        <h1>GREETINGS! BOSS</h1>
+        
+        <div class="envelope-container">
+            <div class="envelope">
+                <div class="envelope-front">
+                    <div class="flap-shadow"></div>
+                    <div class="flap">
+                        <div class="seal-string"></div>
+                    </div>
+                    <div class="seal">
+                        <div class="seal-highlight"></div>
+                    </div>
+                </div>
+                <div class="envelope-back"></div>
+                <div class="letter">
+                    <div class="letter-border"></div>
+                    <div class="letter-content">
+                        <p>Ms. Kaye Andrei P. Vinluan,</p>
+                        <p>I hope this letter finds you in good spirits. You're probably wondering why am I writing to you, I am wondering myself but my gut tells me I should really do. It is with the utmost certainty that you started to forget and loathe me after the fact and be properly assumed.</p>
+                        <p>Looking back, it insist upon me all the wonderful memories that we shared. I am overjoyed and fortunate to be at your side even for a short amount of time. I have witnessed you grow and listened to you in every meaningful way.</p>
+                        <br><p style="font-family: 'Brush Script MT', cursive ;">
+                        The first time I laid eyes on you, I was enticed.
+                        Severely cute gestures of yours, which I quickly admired.
+                        </p>
+                        <br><p style="font-family: 'Brush Script MT', cursive ;">
+                        Your sweet smile attracted people alike.
+                        No wonder I fell for you without a psych.
+                        </p>
+                        <br><p style="font-family: 'Brush Script MT', cursive ;">
+                        You know a version of me that no one knows;
+                        needless to say, it is the same for me as yours.
+                        </p>
+                        <br><p style="font-family: 'Brush Script MT', cursive ;">
+                        I adore your tranquil yet very comforting manner.
+                        Bonds engraved with your honor.
+                        </p>
+                        <br><p>However, please lend an ear to what you truly desire. Listen to yourself more often. Express what you ponder as it should be. Do not regret if you choose thyself.</p>
+                        <p>I take the blame for anything that went wrong. Allow me to shoulder the unnecessary concerns. Should this letter be a nuisance, do not hesitate to cast it aside.</p>
+                        <p>You are the most beautiful sunflower I have given up.</p>
+                        <p> I love you to the moon and back. Take care boss.</p>
+                        <p><br><br>Marc Rainier G. Bandarlipe</p>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Slide-out letter container -->
+            <div class="letter-slide-container">
+                <div class="letter-slide">
+                    <div class="slide-handle"></div>
+                    <button class="slide-close">×</button>
+                    <div class="letter-slide-content">
+                        <p>Ms. Kaye Andrei P. Vinluan,</p>
+                        <p>I hope this letter finds you in good spirits. You're probably wondering why am I writing to you, I am wondering myself but my gut tells me I should really do. It is with the utmost certainty that you started to forget and loathe me after the fact and be properly assumed.</p>
+                        <p>Looking back, it insist upon me all the wonderful memories that we shared. I am overjoyed and fortunate to be at your side even for a short amount of time. I have witnessed you grow and listened to you in every meaningful way.</p>
+                        <br><p style="font-family: 'Brush Script MT', cursive ;">
+                        The first time I laid eyes on you, I was enticed.
+                        Severely cute gestures of yours, which I quickly admired.
+                        </p>
+                        <br><p style="font-family: 'Brush Script MT', cursive ;">
+                        Your sweet smile attracted people alike.
+                        No wonder I fell for you without a psych.
+                        </p>
+                        <br><p style="font-family: 'Brush Script MT', cursive ;">
+                        You know a version of me that no one knows;
+                        needless to say, it is the same for me as yours.
+                        </p>
+                        <br><p style="font-family: 'Brush Script MT', cursive ;">
+                        I adore your tranquil yet very comforting manner.
+                        Bonds engraved with your honor.
+                        </p>
+                        <br><p>However, please lend an ear to what you truly desire. Listen to yourself more often. Express what you ponder as it should be. Do not regret if you choose thyself.</p>
+                        <p>I take the blame for anything that went wrong. Allow me to shoulder the unnecessary concerns. Should this letter be a nuisance, do not hesitate to cast it aside.</p>
+                        <p>You are the most beautiful sunflower I have given up.</p>
+                        <p> I love you to the moon and back. Take care boss.</p>
+                        <p><br><br>Marc Rainier G. Bandarlipe</p>
+                    </div>
+                </div>
+            </div>
+            
+            <button class="close-btn">Close Envelope</button>
+        </div>
+        <p class="hint">Click the envelope to open it, then touch/click the letter to slide it out</p>
+    </div>
+
+    <script>
+        const envelope = document.querySelector('.envelope');
+        const closeBtn = document.querySelector('.close-btn');
+        const hint = document.querySelector('.hint');
+        const letterSlide = document.querySelector('.letter-slide');
+        const slideClose = document.querySelector('.slide-close');
+        
+        // Open/close envelope
+        envelope.addEventListener('click', function() {
+            if (!envelope.classList.contains('open')) {
+                envelope.classList.add('open');
+                hint.style.opacity = '0';
+            }
+        });
+        
+        closeBtn.addEventListener('click', function(e) {
+            e.stopPropagation();
+            envelope.classList.remove('open');
+            letterSlide.classList.remove('active');
+            setTimeout(() => {
+                hint.style.opacity = '0.7';
+            }, 500);
+        });
+        
+        document.addEventListener('click', function(e) {
+            if (envelope.classList.contains('open') && 
+                !e.target.closest('.envelope-container')) {
+                envelope.classList.remove('open');
+                letterSlide.classList.remove('active');
+                setTimeout(() => {
+                    hint.style.opacity = '0.7';
+                }, 500);
+            }
+        });
+        
+        // Slide letter functionality
+        let startY = 0;
+        let currentY = 0;
+        let isDragging = false;
+        
+        // Touch events for mobile
+        letterSlide.addEventListener('touchstart', function(e) {
+            if (!envelope.classList.contains('open')) return;
+            
+            startY = e.touches[0].clientY;
+            currentY = parseFloat(getComputedStyle(letterSlide).transform.split(',')[5]) || 0;
+            isDragging = true;
+            letterSlide.style.transition = 'none';
+            e.preventDefault();
+        });
+        
+        letterSlide.addEventListener('touchmove', function(e) {
+            if (!isDragging) return;
+            
+            const deltaY = e.touches[0].clientY - startY;
+            const newY = Math.min(Math.max(currentY + deltaY, -window.innerHeight * 0.8), 0);
+            
+            if (newY < 0) {
+                letterSlide.style.transform = `translateY(${newY}px)`;
+            }
+            
+            e.preventDefault();
+        });
+        
+        letterSlide.addEventListener('touchend', function(e) {
+            if (!isDragging) return;
+            
+            isDragging = false;
+            letterSlide.style.transition = 'transform 0.3s ease-out';
+            
+            const finalY = parseFloat(letterSlide.style.transform.replace('translateY(', '').replace('px)', '')) || 0;
+            
+            if (finalY < -window.innerHeight * 0.3) {
+                letterSlide.classList.add('active');
+                letterSlide.style.transform = 'translateY(0)';
+            } else {
+                letterSlide.classList.remove('active');
+                letterSlide.style.transform = 'translateY(100%)';
+            }
+            
+            e.preventDefault();
+        });
+        
+        // Mouse events for desktop
+        letterSlide.addEventListener('mousedown', function(e) {
+            if (!envelope.classList.contains('open')) return;
+            
+            startY = e.clientY;
+            currentY = parseFloat(getComputedStyle(letterSlide).transform.split(',')[5]) || 0;
+            isDragging = true;
+            letterSlide.style.transition = 'none';
+            letterSlide.style.cursor = 'grabbing';
+            e.preventDefault();
+        });
+        
+        document.addEventListener('mousemove', function(e) {
+            if (!isDragging) return;
+            
+            const deltaY = e.clientY - startY;
+            const newY = Math.min(Math.max(currentY + deltaY, -window.innerHeight * 0.8), 0);
+            
+            if (newY < 0) {
+                letterSlide.style.transform = `translateY(${newY}px)`;
+            }
+        });
+        
+        document.addEventListener('mouseup', function() {
+            if (!isDragging) return;
+            
+            isDragging = false;
+            letterSlide.style.transition = 'transform 0.3s ease-out';
+            letterSlide.style.cursor = 'grab';
+            
+            const finalY = parseFloat(letterSlide.style.transform.replace('translateY(', '').replace('px)', '')) || 0;
+            
+            if (finalY < -window.innerHeight * 0.3) {
+                letterSlide.classList.add('active');
+                letterSlide.style.transform = 'translateY(0)';
+            } else {
+                letterSlide.classList.remove('active');
+                letterSlide.style.transform = 'translateY(100%)';
+            }
+        });
+        
+        // Click to open/close slide
+        envelope.addEventListener('click', function(e) {
+            if (envelope.classList.contains('open') && 
+                e.target.closest('.letter') && 
+                !letterSlide.classList.contains('active')) {
+                letterSlide.classList.add('active');
+                letterSlide.style.transform = 'translateY(0)';
+            }
+        });
+        
+        // Close slide with button
+        slideClose.addEventListener('click', function(e) {
+            e.stopPropagation();
+            letterSlide.classList.remove('active');
+            letterSlide.style.transform = 'translateY(100%)';
+        });
+        
+        // Close slide when clicking outside
+        document.addEventListener('click', function(e) {
+            if (letterSlide.classList.contains('active') && 
+                !e.target.closest('.letter-slide') && 
+                !e.target.closest('.letter')) {
+                letterSlide.classList.remove('active');
+                letterSlide.style.transform = 'translateY(100%)';
+            }
+        });
+    </script>
+</body>
+</html>
